@@ -1,5 +1,6 @@
 package br.com.fatec;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
 import javax.swing.JOptionPane;
@@ -25,12 +26,33 @@ public class Jogo {
 
             switch (opcao) {
                 case 1 -> jogarCampeonato();
-                case 2 -> {
-                }
+                case 2 -> exibirRanking();
                 case 0 -> JOptionPane.showMessageDialog(null, "Ate a proxima!");
                 default -> JOptionPane.showMessageDialog(null, "Opcao invalida");
             }
         } while (opcao != 0);
+    }
+
+    private static void exibirRanking() {
+        PartidaDAO dao = new PartidaDAO();
+        List<Partida> partidas = dao.listar();
+
+        partidas.sort(Comparator.comparingInt(Partida::getPontuacao).reversed());
+
+        int limite = Math.min(5, partidas.size());
+        StringBuilder sb = new StringBuilder("RANKING");
+        for (int i = 0; i < limite; i++) {
+            Partida p = partidas.get(i);
+            sb.append("\n")
+                    .append(i + 1)
+                    .append(". ")
+                    .append(p.getJogador())
+                    .append(" ")
+                    .append(p.getPontuacao())
+                    .append(" pontos");
+        }
+
+        JOptionPane.showMessageDialog(null, sb.toString());
     }
 
     private static void jogarCampeonato() {
